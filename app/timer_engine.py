@@ -121,8 +121,13 @@ class TimerEngine:
     def skip(self) -> None:
         """Skip the current phase without counting an unfinished focus session."""
         now = self._clock()
+        phase_before_update = self.phase
         if self.running:
             self.update(now=now)
+            # If the deadline was already reached, update() has performed the
+            # natural transition. Do not accidentally skip the new phase too.
+            if self.phase != phase_before_update:
+                return
         self._advance_phase(completed=False, now=now)
         self._publish()
 

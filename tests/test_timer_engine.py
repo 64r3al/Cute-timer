@@ -127,3 +127,14 @@ def test_delayed_ui_wakeup_does_not_add_time_after_focus_deadline():
     assert sum(collected) == 60
     assert engine.phase == "short_break"
     assert engine.running
+
+
+def test_skip_at_the_exact_phase_boundary_does_not_skip_two_phases():
+    clock = FakeClock()
+    engine = make_engine(clock)
+    engine.start()
+    clock.advance(60)
+    engine.skip()
+    assert engine.phase == "short_break"
+    assert engine.completed_sessions == 1
+    assert not engine.running
