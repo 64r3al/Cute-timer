@@ -21,9 +21,24 @@ A pastel, kawaii-inspired Pomodoro study timer for Windows, with a separate drag
 ## Build a Windows app
 Double-click build_windows.bat. The packaged application is created in dist/CuteTimer/. Keep the entire folder together when sharing it. START_CUTE_TIMER.bat detects and launches the packaged EXE when it exists.
 
+## macOS quick start
+1. Download and extract the repository on the Mac.
+2. Install Python 3.10 or newer from https://www.python.org/downloads/macos/.
+3. In Finder, right-click START_CUTE_TIMER.command and choose Open. On first launch it creates a local virtual environment, installs PySide6, and starts Cute Timer.
+4. You can also run it from Terminal with ./START_CUTE_TIMER.command.
+
+The Mac launcher uses macOS python3 and does not use the Windows BAT files. Preferences and daily stats are saved in ~/Library/Application Support/CuteTimer.
+
+## Build macOS apps
+On a Mac, double-click build_macos.command (or run it from Terminal). The app bundle is created at dist/CuteTimer.app. Keep the whole .app bundle together when moving it. GitHub Actions also builds separate Intel (x86_64) and Apple Silicon (arm64) app archives; download the matching artifact from the Actions run.
+
+The automated app bundles are not signed or notarized with an Apple Developer ID. macOS may show a Gatekeeper warning the first time. For personal use, use Finder's right-click > Open flow after verifying that you downloaded the expected project build. Public distribution should add Developer ID signing and notarization.
+
 ## Discord streaming window
 
 Use the **♡ Discord window** button in the main app to open a normal, resizable desktop window titled **For Hannouna Lbennounaa**. In Discord, start a Go Live screen share and select that exact window from the application list. The share window follows the main timer, phase, progress, and study task automatically. Close it with its title-bar X or use the same button to hide it.
+
+On macOS, allow Discord under **System Settings > Privacy & Security > Screen & System Audio Recording**, then fully quit and reopen Discord before sharing if macOS asks you to refresh its permissions.
 
 This is a separate window from the OBS overlay; both options remain available.
 
@@ -44,9 +59,9 @@ For the most reliable OBS keying, choose Chroma green and add an OBS Chroma Key 
 - app/storage.py: atomic local preferences and daily totals.
 - app/ui/: dashboard, settings, custom widgets, and stream overlay.
 - tests/: deterministic timer tests using a fake clock.
-- START_CUTE_TIMER.bat: end-user launcher.
-- run_dev.bat: developer launcher.
-- build_windows.bat: PyInstaller packaging helper.
+- START_CUTE_TIMER.bat / START_CUTE_TIMER.command: Windows / macOS launchers.
+- run_dev.bat: Windows developer launcher.
+- build_windows.bat / build_macos.command: Windows / macOS packaging helpers.
 
 ## Development
 Create a virtual environment, install requirements-dev.txt, then run:
@@ -54,7 +69,7 @@ Create a virtual environment, install requirements-dev.txt, then run:
     python -m compileall -q app tests
     python -m pytest -q
 
-GitHub Actions runs the timer tests on Windows and builds a downloadable Windows artifact on pushes and pull requests targeting main.
+GitHub Actions runs the timer tests on Windows and macOS, builds a Windows package, and produces separate Intel and Apple Silicon macOS app archives on pushes and pull requests targeting main.
 
 ## Notes
 - Reset restarts the current phase and preserves the completed-session count.
@@ -63,7 +78,7 @@ GitHub Actions runs the timer tests on Windows and builds a downloadable Windows
 - Daily totals are stored locally and roll over by local calendar date.
 
 ## Requirements
-- Windows 10 or 11.
+- Windows 10 or 11, or a macOS version supported by the installed PySide6 / Qt runtime.
 - Python 3.10+ for source use.
 - PySide6 6.8+.
 - Internet access only for first-time dependency installation.

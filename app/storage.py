@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import sys
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -28,6 +29,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 def _data_dir() -> Path:
     if os.name == "nt" and os.environ.get("APPDATA"):
         base = Path(os.environ["APPDATA"])
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
     else:
         base = Path.home() / ".config"
     folder = base / "CuteTimer"
