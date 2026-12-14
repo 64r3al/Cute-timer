@@ -83,11 +83,12 @@ class OverlayWindow(QDialog):
         if background != "transparent":
             self._set_text_color("#51434C")
             self.task_label.setStyleSheet("font-size: 11px; color: #927D87;")
+        was_visible = self.isVisible()
         flags = Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint
         if always_on_top:
             flags |= Qt.WindowType.WindowStaysOnTopHint
         self.setWindowFlags(flags)
-        if self.isVisible():
+        if was_visible:
             self.show()
 
     def _set_text_color(self, color: str) -> None:

@@ -17,6 +17,13 @@ if errorlevel 1 (
     exit /b 1
 )
 
+py -3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)"
+if errorlevel 1 (
+    echo Python 3.10 or newer is required. Install it from https://www.python.org/downloads/.
+    pause
+    exit /b 1
+)
+
 if not exist ".venv\Scripts\python.exe" (
     echo [1/3] Creating the Cute Timer environment...
     py -3 -m venv .venv
