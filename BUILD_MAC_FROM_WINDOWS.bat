@@ -30,6 +30,10 @@ if errorlevel 1 goto :failed
 
 :dispatch
 echo.
+echo Checking GitHub permissions for workflow dispatch...
+gh auth refresh --hostname github.com --scopes repo,workflow
+if errorlevel 1 goto :failed
+echo.
 echo Checking the latest previous macOS build request...
 set "OLD_RUN_ID="
 for /f "usebackq delims=" %%I in (`gh run list --repo %REPO% --workflow %WORKFLOW% --event workflow_dispatch --limit 1 --json databaseId --jq ".[0].databaseId // 0" 2^>nul`) do set "OLD_RUN_ID=%%I"
@@ -71,6 +75,9 @@ echo BUILD COMPLETE
 echo ========================================================
 echo Your Mac app archives are here:
 echo %OUTPUT_DIR%
+echo.
+echo Files downloaded:
+dir /s /b "%OUTPUT_DIR%\*.zip"
 echo.
 echo For an Intel MacBook, copy the x86_64 ZIP to the Mac.
 echo For an Apple Silicon Mac, copy the arm64 ZIP to the Mac.
