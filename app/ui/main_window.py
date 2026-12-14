@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 from app.storage import load_settings, save_settings, load_today_stats, save_today_stats
 from app.timer_engine import TimerEngine
 from .overlay_window import OverlayWindow
+from .discord_share_window import DiscordShareWindow
 from .settings_dialog import SettingsDialog
 from .theme import LIGHT, DARK, stylesheet
 from .widgets import CatMascot, ProgressRing
@@ -46,11 +47,14 @@ class MainWindow(QMainWindow):
         self.overlay = OverlayWindow(
             self.settings["overlay_background"], self.settings["overlay_on_top"], self
         )
+        self.discord_window = DiscordShareWindow(self.settings.get("theme") == "dark", self)
         self.setWindowTitle("Cute Timer · Study Club")
         self.setMinimumSize(900, 680)
         self.resize(1180, 790)
         self._build_ui()
         self.overlay.finished.connect(lambda _result: self.overlay_button.setText("▣  Stream overlay"))
+        self.discord_window.closed.connect(lambda: self.discord_button.setText("♡  Discord window"))
+        self.discord_window.set_task(self.settings.get("task_title", ""))
         self._apply_theme()
         self._connect_engine()
         self._refresh(self.engine.snapshot())
@@ -86,9 +90,13 @@ class MainWindow(QMainWindow):
         self.overlay_button = QPushButton("▣  Stream overlay")
         self.overlay_button.setToolTip("Open a separate, draggable timer window for OBS")
         self.overlay_button.clicked.connect(self._toggle_overlay)
+        self.discord_button = QPushButton("♡  Discord window")
+        self.discord_button.setToolTip("Open a normal, resizable window to share directly in Discord")
+        self.discord_button.clicked.connect(self._toggle_discord_window)
         self.settings_button = QPushButton("⚙  Preferences")
         self.settings_button.clicked.connect(self._open_settings)
         header.addWidget(self.overlay_button)
+        header.addWidget(self.discord_button)
         header.addWidget(self.settings_button)
         root.addLayout(header)
 
@@ -276,6 +284,7 @@ class MainWindow(QMainWindow):
         dark = self.settings.get("theme") == "dark"
         palette = DARK if dark else LIGHT
         self.setStyleSheet(stylesheet(dark))
+        self.discord_window.apply_theme(dark)
         self.ring.set_palette(palette["pink"], palette["track"])
         self._style_session_dots()
 
@@ -309,6 +318,7 @@ class MainWindow(QMainWindow):
         accent = palette["pink"] if phase == "focus" else (palette["lavender"] if phase == "short_break" else palette["mint"])
         self.ring.set_palette(accent, palette["track"])
         self.overlay.update_snapshot(snapshot)
+        self.discord_window.update_snapshot(snapshot)
         self._style_session_dots()
 
     def _state_changed(self, running: bool) -> None:
@@ -367,6 +377,19 @@ class MainWindow(QMainWindow):
             self.overlay.raise_()
             self.overlay_button.setText("▣  Hide overlay")
 
+    def _toggle_discord_window(self) -> None:
+        """Show or hide the normal window intended for Discord window sharing."""
+        if self.discord_window.isVisible():
+            self.discord_window.hide()
+            self.discord_button.setText("♡  Discord window")
+            return
+        self.discord_window.set_task(self.task_input.text())
+        self.discord_window.update_snapshot(self.engine.snapshot())
+        self.discord_window.show()
+        self.discord_window.raise_()
+        self.discord_window.activateWindow()
+        self.discord_button.setText("♡  Hide Discord window")
+
     def _open_settings(self) -> None:
         dialog = SettingsDialog(self.settings, self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
@@ -411,6 +434,7 @@ class MainWindow(QMainWindow):
         self.settings["task_title"] = self.task_input.text().strip()[:100]
         save_settings(self.settings)
         self.overlay.set_task(self.settings["task_title"])
+        self.discord_window.set_task(self.settings["task_title"])
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt API name
         self.engine.pause()
@@ -418,4 +442,5 @@ class MainWindow(QMainWindow):
         save_settings(self.settings)
         save_today_stats(self.stats)
         self.overlay.close()
+        self.discord_window.close()
         super().closeEvent(event)

@@ -21,6 +21,12 @@ A pastel, kawaii-inspired Pomodoro study timer for Windows, with a separate drag
 ## Build a Windows app
 Double-click build_windows.bat. The packaged application is created in dist/CuteTimer/. Keep the entire folder together when sharing it. START_CUTE_TIMER.bat detects and launches the packaged EXE when it exists.
 
+## Discord streaming window
+
+Use the **♡ Discord window** button in the main app to open a normal, resizable desktop window titled **For Hannouna Lbennounaa**. In Discord, start a Go Live screen share and select that exact window from the application list. The share window follows the main timer, phase, progress, and study task automatically. Close it with its title-bar X or use the same button to hide it.
+
+This is a separate window from the OBS overlay; both options remain available.
+
 ## OBS setup
 1. Open the app and click Stream overlay.
 2. In Preferences, choose Soft glass, Transparent, or Chroma green.
