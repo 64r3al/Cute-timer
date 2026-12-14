@@ -6,9 +6,20 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      target:
+        description: "Which platform should this manual build produce?"
+        type: choice
+        required: true
+        default: macos
+        options:
+          - macos
+          - windows
+          - all
 
 jobs:
   test-and-build:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'windows' || inputs.target == 'all'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +43,7 @@ jobs:
           if-no-files-found: error
 
   macos-build:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'macos' || inputs.target == 'all'
     name: macOS build (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     strategy:

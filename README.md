@@ -21,6 +21,16 @@ A pastel, kawaii-inspired Pomodoro study timer for Windows, with a separate drag
 ## Build a Windows app
 Double-click build_windows.bat. The packaged application is created in dist/CuteTimer/. Keep the entire folder together when sharing it. START_CUTE_TIMER.bat detects and launches the packaged EXE when it exists.
 
+## One-click macOS build from Windows
+
+1. Install [GitHub CLI](https://cli.github.com/) on your Windows PC.
+2. Double-click `BUILD_MAC_FROM_WINDOWS.bat`.
+3. On first use, sign in to GitHub in the browser window when prompted.
+4. The script starts a macOS-only GitHub Actions run, waits for both architectures, and downloads the two app archives into `builds\\macOS-<run-id>\\`.
+5. Copy the `x86_64` ZIP to an Intel Mac, or the `arm64` ZIP to an Apple Silicon Mac. Extract the ZIP on the Mac and move `CuteTimer.app` into Applications.
+
+You only need to install/sign into GitHub CLI once. After that, building both Mac versions is a double-click operation. No macOS machine or API token stored in the project is required.
+
 ## macOS quick start
 1. Download and extract the repository on the Mac.
 2. Install Python 3.10 or newer from https://www.python.org/downloads/macos/.
@@ -60,6 +70,7 @@ For the most reliable OBS keying, choose Chroma green and add an OBS Chroma Key 
 - app/ui/: dashboard, settings, custom widgets, and stream overlay.
 - tests/: deterministic timer tests using a fake clock.
 - START_CUTE_TIMER.bat / START_CUTE_TIMER.command: Windows / macOS launchers.
+- BUILD_MAC_FROM_WINDOWS.bat: one-click remote macOS builds from Windows using GitHub CLI.
 - run_dev.bat: Windows developer launcher.
 - build_windows.bat / build_macos.command: Windows / macOS packaging helpers.
 
@@ -69,7 +80,7 @@ Create a virtual environment, install requirements-dev.txt, then run:
     python -m compileall -q app tests
     python -m pytest -q
 
-GitHub Actions runs the timer tests on Windows and macOS, builds a Windows package, and produces separate Intel and Apple Silicon macOS app archives on pushes and pull requests targeting main.
+GitHub Actions runs the timer tests on Windows and macOS, builds a Windows package, and produces separate Intel and Apple Silicon macOS app archives. Manual Windows-triggered builds can select macOS-only packaging.
 
 ## Notes
 - Reset restarts the current phase and preserves the completed-session count.
