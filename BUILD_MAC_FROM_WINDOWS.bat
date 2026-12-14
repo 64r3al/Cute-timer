@@ -1,5 +1,5 @@
 @echo off
-setlocal EnableExtensions
+setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 title Cute Timer - One-click macOS builder
 
@@ -44,7 +44,7 @@ echo Waiting for GitHub to create the build...
 set "RUN_ID="
 for /l %%N in (1,1,45) do (
   for /f "usebackq delims=" %%I in (`gh run list --repo %REPO% --workflow %WORKFLOW% --branch main --event workflow_dispatch --limit 1 --json databaseId --jq ".[0].databaseId // 0" 2^>nul`) do set "RUN_ID=%%I"
-  if defined RUN_ID if not "%OLD_RUN_ID%"=="%RUN_ID%" goto :run_found
+  if defined RUN_ID if not "!OLD_RUN_ID!"=="!RUN_ID!" goto :run_found
   timeout /t 2 /nobreak >nul
 )
 echo Could not find the new GitHub Actions run.
