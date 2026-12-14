@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QComboBox,
+    QDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -212,13 +213,13 @@ class MainWindow(QMainWindow):
         self.preset_combo.addItem("Deep work · 50 / 10", "deep")
         self.preset_combo.addItem("Long focus · 90 / 15", "long")
         self.preset_combo.addItem("Custom settings", "custom")
-        self.preset_combo.currentIndexChanged.connect(self._apply_preset)
         current_preset = {
             (25, 5, 15): "classic",
             (50, 10, 20): "deep",
             (90, 15, 30): "long",
         }.get((self.settings["focus_minutes"], self.settings["short_break_minutes"], self.settings["long_break_minutes"]), "custom")
         self.preset_combo.setCurrentIndex(max(0, self.preset_combo.findData(current_preset)))
+        self.preset_combo.currentIndexChanged.connect(self._apply_preset)
         routine_head.addWidget(self.preset_combo)
         routine_layout.addLayout(routine_head)
         dots = QHBoxLayout()
@@ -368,7 +369,7 @@ class MainWindow(QMainWindow):
 
     def _open_settings(self) -> None:
         dialog = SettingsDialog(self.settings, self)
-        if dialog.exec() != SettingsDialog.DialogCode.Accepted:
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         self.settings = dialog.values()
         self.engine.set_durations(
