@@ -71,6 +71,7 @@ class TimerEngine:
             "running": self.running,
             "completed_sessions": self.completed_sessions,
             "session_in_cycle": (self.completed_sessions % self.long_break_interval) + 1,
+            "cycle_length": self.long_break_interval,
         }
 
     def _publish(self) -> None:

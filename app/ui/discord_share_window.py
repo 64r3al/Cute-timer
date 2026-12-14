@@ -106,6 +106,7 @@ class DiscordShareWindow(QMainWindow):
             "progress": 0.0,
             "completed_sessions": 0,
             "session_in_cycle": 1,
+            "cycle_length": 4,
         })
 
     def apply_theme(self, dark: bool) -> None:
@@ -136,7 +137,7 @@ class DiscordShareWindow(QMainWindow):
             "long_break": "LONG BREAK",
         }.get(phase, "FOCUS TIME"))
         self.session_label.setText(
-            f"SESSION {int(snapshot.get('session_in_cycle', 1)):02d} / 04"
+            f"SESSION {int(snapshot.get('session_in_cycle', 1)):02d} / {int(snapshot.get('cycle_length', 4)):02d}"
         )
         self.progress.setValue(round(float(snapshot.get("progress", 0.0)) * 100))
 
